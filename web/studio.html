@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kohra Kavach · Demo studio</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/studio.css">
+</head>
+<body class="studio">
+  <div id="stage">
+    <section class="scene" id="sTitle">
+      <div class="center">
+        <img class="logo" src="icons/icon.svg" alt="">
+        <h1 class="big">Kohra Kavach</h1>
+        <div class="hindi">कोहरा कवच</div>
+        <p class="tag">The first vehicle that stops in fog warns everyone behind it.</p>
+        <p class="small">WeMakeDevs × AWS Winter Hacks 2026 · Team El Psy Congroo</p>
+      </div>
+    </section>
+
+    <section class="scene" id="sProblem">
+      <div class="pad">
+        <h2>Dense fog turns one stop into a pile-up</h2>
+        <div class="bars">
+          <div class="barrow"><span class="bl">What a driver can see in dense fog</span><div class="bar see" style="--w:30"><b>~30 m</b></div></div>
+          <div class="barrow"><span class="bl">What they need to stop at expressway speed</span><div class="bar need" style="--w:64"><b>60 m or more</b></div></div>
+        </div>
+        <div class="chain">
+          <div class="step">One vehicle stops</div><div class="arrow">→</div>
+          <div class="step">The next can't see it in time</div><div class="arrow">→</div>
+          <div class="step hot">A single stop becomes a pile-up</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="sNews">
+      <div class="pad">
+        <h2>This happens every winter</h2>
+        <div class="news">
+          <div class="ncard big">
+            <div class="ndate">16 Dec 2025 · Yamuna Expressway at 127 km (Mathura)</div>
+            <div class="nwhat">Buses and cars collide in dense fog and catch fire</div>
+            <div class="nnum"><b>13</b> killed · 35 injured</div>
+          </div>
+          <div class="ncol">
+            <div class="ncard">
+              <div class="ndate">15 Dec 2025 · Delhi–Mumbai Expressway (Nuh)</div>
+              <div class="nwhat">About 20 vehicles in one chain collision</div>
+            </div>
+            <div class="ncard">
+              <div class="ndate">18 Jan 2026 · Delhi–Lucknow highway (Bareilly)</div>
+              <div class="nwhat">20+ vehicles pile up · 1 killed, 24 injured</div>
+            </div>
+          </div>
+        </div>
+        <div class="nstat"><b>34,262</b> road crashes in fog and mist across India in 2022</div>
+        <div class="nsrc">Sources: PTI, The Tribune, MoRTH “Road Accidents in India 2022”</div>
+      </div>
+    </section>
+
+    <section class="scene" id="sIdea">
+      <div class="pad">
+        <h2>Every phone becomes a warning light</h2>
+        <div class="cards3">
+          <div class="card"><div class="num">1</div><h3>Detect</h3><p>A phone notices a sudden stop from its GPS.</p></div>
+          <div class="card"><div class="num">2</div><h3>Locate and warn</h3><p>AWS finds every phone up to 2 km behind it, on the same carriageway.</p></div>
+          <div class="card"><div class="num">3</div><h3>Count down</h3><p>Their phones count down the distance, in Hindi or English.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="sDemoIntro">
+      <div class="pad">
+        <h2>Live demo, running on AWS</h2>
+        <p class="lead2">Two separate apps, shown side by side only for this demo</p>
+        <div class="two">
+          <div class="appcard">
+            <div class="who2">Left</div>
+            <h3>Control room</h3>
+            <p class="for">For highway authorities</p>
+            <ul><li>Live map of every connected vehicle</li><li>Stopped traffic and its 2 km warning zone</li><li>Fog from forecasts, and from the vehicles themselves</li></ul>
+          </div>
+          <div class="appcard">
+            <div class="who2">Right</div>
+            <h3>Driver's phone app</h3>
+            <p class="for">Mounted in the car</p>
+            <ul><li>Notices a sudden stop from GPS and reports it</li><li>Counts down the distance in Hindi or English</li><li>Replay mode here: a virtual car drives the real expressway</li></ul>
+          </div>
+        </div>
+        <p class="foot2">Both talk live to AWS in Mumbai: API Gateway WebSocket, Lambda and DynamoDB</p>
+      </div>
+    </section>
+
+    <section class="scene" id="sDemo">
+      <div class="lbl" style="left:67px"><span class="livepill">● LIVE ON AWS</span> Control room · for highway authorities</div>
+      <div class="lbl" style="left:919px">Driver's phone app · replay mode</div>
+      <div class="dashwrap"><iframe id="dash" title="Control room"></iframe></div>
+      <div class="phonewrap"><iframe id="phone" title="Phone app" allow="autoplay"></iframe></div>
+      <div id="ring" class="ring hidden"></div>
+    </section>
+
+    <section class="scene" id="sSim">
+      <div class="lbl" style="left:224px">Pile-up simulator · same traffic, with and without the app</div>
+      <div class="simwrap"><iframe id="sim" title="Simulator"></iframe></div>
+      <div id="simCard" class="resultcard">
+        <div class="rc-head">30 m fog · 40 vehicles · 300 runs per setting</div>
+        <div class="rc-sub">Vehicles that crash, on average</div>
+        <div class="rc-row"><span>Today, no warnings</span><div class="rc-bar"><i style="width:100%"></i></div><b>18.7</b></div>
+        <div class="rc-row"><span>30% of phones run Kohra Kavach</span><div class="rc-bar"><i class="g" style="width:68.2%"></i></div><b>12.8 <em>−32%</em></b></div>
+        <div class="rc-row"><span>50% of phones run Kohra Kavach</span><div class="rc-bar"><i class="g" style="width:50.8%"></i></div><b>9.5 <em>−49%</em></b></div>
+        <div class="rc-note">A comparison model with its assumptions in the repo, not a crash predictor.</div>
+      </div>
+    </section>
+
+    <section class="scene" id="sAws">
+      <div class="pad">
+        <h2>Built on AWS</h2>
+        <div class="arch">
+          <div class="node dev">Phones<small>app, Hindi + English</small></div>
+          <div class="link">→</div>
+          <div class="node aws">API Gateway<small>WebSocket API</small></div>
+          <div class="link">→</div>
+          <div class="node aws core">AWS Lambda<small>hazard engine</small></div>
+          <div class="link">⇄</div>
+          <div class="node aws">Amazon DynamoDB<small>vehicles · hazards · fog</small></div>
+
+          <div class="node dev">Control room<small>live map</small></div>
+          <div class="link">→</div>
+          <div class="node aws">API Gateway<small>HTTP API</small></div>
+          <div class="link">→</div>
+          <div class="node aws">AWS Lambda<small>state · fog · voice</small></div>
+          <div class="link"></div>
+          <div class="node aws">EventBridge Scheduler<small>fog forecast · cleanup</small></div>
+        </div>
+        <div class="chips">
+          <div class="chip">Amazon Polly<small>spoken warnings</small></div>
+          <div class="chip">Amazon Location<small>control-room map</small></div>
+          <div class="chip">AWS Amplify Hosting<small>the web app</small></div>
+          <div class="chip">AWS CloudFormation<small>one stack, 42 resources</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="sFuture">
+      <div class="pad">
+        <h2>What's next</h2>
+        <div class="cards2x2">
+          <div class="card"><h3>Always on</h3><p>A native app that switches on by itself when you start driving.</p></div>
+          <div class="card"><h3>In-car screens</h3><p>Warnings on the car's display through Android Auto.</p></div>
+          <div class="card"><h3>Roadside signs</h3><p>The same warnings on the expressway's electronic message signs.</p></div>
+          <div class="card"><h3>Every expressway</h3><p>Yamuna today; more expressways next, for every vehicle on them.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="sEnd">
+      <div class="center">
+        <img class="logo" src="icons/icon.svg" alt="">
+        <h1 class="big">Kohra Kavach</h1>
+        <p class="tag">The first vehicle that stops in fog warns everyone behind it.</p>
+        <p class="links">github.com/Nipunx23/kohra-kavach<br>main.d3ajycqy6r86gu.amplifyapp.com</p>
+        <p class="small">Team El Psy Congroo · WeMakeDevs × AWS Winter Hacks 2026</p>
+      </div>
+    </section>
+
+    <div id="caption" class="caption"></div>
+  </div>
+
+  <iframe id="fleet" class="offstage" title="Demo traffic"></iframe>
+
+  <div id="prep" class="prep">
+    <h2>Record the Kohra Kavach demo</h2>
+    <p class="fine">This page plays the whole demo by itself (under 3 minutes) with an Amazon Polly voiceover, against the live AWS backend, and records only this page.</p>
+    <ul class="checks">
+      <li id="cBackend">Backend: checking…</li>
+      <li id="cKey">Demo key: checking…</li>
+      <li id="cVoice">Voiceover: loading…</li>
+    </ul>
+    <div class="voicerow">
+      <label for="voiceSel">Voiceover</label>
+      <select id="voiceSel">
+        <option value="arjun">Arjun · Indian English, male</option>
+        <option value="kajal">Kajal · Indian English, female</option>
+        <option value="matthew">Matthew · US English, male</option>
+      </select>
+      <button class="btn" id="voiceTry" disabled>▶ Hear it</button>
+    </div>
+    <div id="keyBox" class="keyrow hidden"><input id="keyIn" type="password" placeholder="Demo key"><button class="btn" id="keySave">Save</button></div>
+    <ol class="fine steps">
+      <li>Click <b>● Record video</b>.</li>
+      <li>In Chrome's box choose <b>This tab</b>, keep <b>Also share tab audio</b> on, then click <b>Share</b>.</li>
+      <li>Don't switch tabs or move the mouse over the video until it says it's done. The file then saves to Downloads.</li>
+    </ol>
+    <div class="btnrow">
+      <button class="btn-primary" id="recBtn" disabled>● Record video</button>
+      <button class="btn" id="previewBtn" disabled>▶ Preview without recording</button>
+    </div>
+    <p id="msg" class="fine"></p>
+  </div>
+
+  <script type="module" src="js/studio.js"></script>
+</body>
+</html>
