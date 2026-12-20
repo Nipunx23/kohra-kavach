@@ -1,0 +1,374 @@
+{
+ "generatedAt": "2026-12-19T14:22:04.074Z",
+ "trials": 300,
+ "params": {
+  "visibilityM": 50,
+  "nVehicles": 40,
+  "meanSpeedKmh": 72,
+  "sdSpeedKmh": 10,
+  "busShare": 0.3,
+  "headwayMeanS": 2.2,
+  "headwayMinS": 0.8,
+  "reactionMeanS": 1.3,
+  "reactionSdS": 0.3,
+  "decelCar": 6.5,
+  "decelBus": 4.5,
+  "decelSd": 0.6,
+  "alertRangeM": 2000,
+  "latencyS": 3,
+  "compliance": 0.85,
+  "alertTargetKmh": 30,
+  "alertDecel": 2,
+  "primedReactionS": 0.9,
+  "overtakeProb": 0.5,
+  "firstGapM": 120,
+  "hazardX": 3000,
+  "dt": 0.05,
+  "maxTimeS": 400
+ },
+ "adoptions": [
+  0,
+  0.1,
+  0.2,
+  0.3,
+  0.5
+ ],
+ "results": {
+  "30": [
+   {
+    "adoption": 0,
+    "crashed": {
+     "mean": 18.73,
+     "p25": 15,
+     "median": 19,
+     "p75": 22
+    },
+    "hardImpacts": {
+     "mean": 12.01,
+     "p25": 9,
+     "median": 12,
+     "p75": 15
+    },
+    "maxImpactKmh": {
+     "mean": 73.98,
+     "p25": 68,
+     "median": 74,
+     "p75": 80
+    },
+    "nonUserCrashRate": 0.468
+   },
+   {
+    "adoption": 0.1,
+    "crashed": {
+     "mean": 15.96,
+     "p25": 12,
+     "median": 16,
+     "p75": 20
+    },
+    "hardImpacts": {
+     "mean": 10.35,
+     "p25": 8,
+     "median": 10,
+     "p75": 13
+    },
+    "maxImpactKmh": {
+     "mean": 74.81,
+     "p25": 69,
+     "median": 75,
+     "p75": 81
+    },
+    "nonUserCrashRate": 0.423
+   },
+   {
+    "adoption": 0.2,
+    "crashed": {
+     "mean": 14.21,
+     "p25": 11,
+     "median": 14,
+     "p75": 18
+    },
+    "hardImpacts": {
+     "mean": 8.96,
+     "p25": 6,
+     "median": 9,
+     "p75": 11
+    },
+    "maxImpactKmh": {
+     "mean": 74.3,
+     "p25": 69,
+     "median": 76,
+     "p75": 80
+    },
+    "nonUserCrashRate": 0.399
+   },
+   {
+    "adoption": 0.3,
+    "crashed": {
+     "mean": 12.77,
+     "p25": 9,
+     "median": 13,
+     "p75": 16
+    },
+    "hardImpacts": {
+     "mean": 7.7,
+     "p25": 5,
+     "median": 8,
+     "p75": 10
+    },
+    "maxImpactKmh": {
+     "mean": 73.24,
+     "p25": 68,
+     "median": 75,
+     "p75": 80
+    },
+    "nonUserCrashRate": 0.384
+   },
+   {
+    "adoption": 0.5,
+    "crashed": {
+     "mean": 9.52,
+     "p25": 6,
+     "median": 9,
+     "p75": 13
+    },
+    "hardImpacts": {
+     "mean": 5.28,
+     "p25": 3,
+     "median": 5,
+     "p75": 7
+    },
+    "maxImpactKmh": {
+     "mean": 69.59,
+     "p25": 63,
+     "median": 72,
+     "p75": 79
+    },
+    "nonUserCrashRate": 0.336
+   }
+  ],
+  "50": [
+   {
+    "adoption": 0,
+    "crashed": {
+     "mean": 3.78,
+     "p25": 1,
+     "median": 3,
+     "p75": 6
+    },
+    "hardImpacts": {
+     "mean": 1.73,
+     "p25": 1,
+     "median": 1,
+     "p75": 3
+    },
+    "maxImpactKmh": {
+     "mean": 42.62,
+     "p25": 32,
+     "median": 44,
+     "p75": 57
+    },
+    "nonUserCrashRate": 0.094
+   },
+   {
+    "adoption": 0.1,
+    "crashed": {
+     "mean": 2.44,
+     "p25": 1,
+     "median": 2,
+     "p75": 3
+    },
+    "hardImpacts": {
+     "mean": 1.3,
+     "p25": 1,
+     "median": 1,
+     "p75": 2
+    },
+    "maxImpactKmh": {
+     "mean": 38.96,
+     "p25": 26,
+     "median": 40,
+     "p75": 56
+    },
+    "nonUserCrashRate": 0.065
+   },
+   {
+    "adoption": 0.2,
+    "crashed": {
+     "mean": 1.87,
+     "p25": 1,
+     "median": 1,
+     "p75": 3
+    },
+    "hardImpacts": {
+     "mean": 1.09,
+     "p25": 0,
+     "median": 1,
+     "p75": 2
+    },
+    "maxImpactKmh": {
+     "mean": 35.68,
+     "p25": 17,
+     "median": 38,
+     "p75": 54
+    },
+    "nonUserCrashRate": 0.054
+   },
+   {
+    "adoption": 0.3,
+    "crashed": {
+     "mean": 1.58,
+     "p25": 0,
+     "median": 1,
+     "p75": 2
+    },
+    "hardImpacts": {
+     "mean": 0.95,
+     "p25": 0,
+     "median": 1,
+     "p75": 1
+    },
+    "maxImpactKmh": {
+     "mean": 33.32,
+     "p25": 0,
+     "median": 35,
+     "p75": 53
+    },
+    "nonUserCrashRate": 0.05
+   },
+   {
+    "adoption": 0.5,
+    "crashed": {
+     "mean": 1.24,
+     "p25": 0,
+     "median": 1,
+     "p75": 2
+    },
+    "hardImpacts": {
+     "mean": 0.74,
+     "p25": 0,
+     "median": 1,
+     "p75": 1
+    },
+    "maxImpactKmh": {
+     "mean": 28.63,
+     "p25": 0,
+     "median": 30,
+     "p75": 50
+    },
+    "nonUserCrashRate": 0.047
+   }
+  ],
+  "100": [
+   {
+    "adoption": 0,
+    "crashed": {
+     "mean": 0.56,
+     "p25": 0,
+     "median": 0,
+     "p75": 1
+    },
+    "hardImpacts": {
+     "mean": 0.04,
+     "p25": 0,
+     "median": 0,
+     "p75": 0
+    },
+    "maxImpactKmh": {
+     "mean": 4.63,
+     "p25": 0,
+     "median": 0,
+     "p75": 4
+    },
+    "nonUserCrashRate": 0.014
+   },
+   {
+    "adoption": 0.1,
+    "crashed": {
+     "mean": 0.25,
+     "p25": 0,
+     "median": 0,
+     "p75": 0
+    },
+    "hardImpacts": {
+     "mean": 0.02,
+     "p25": 0,
+     "median": 0,
+     "p75": 0
+    },
+    "maxImpactKmh": {
+     "mean": 2.5,
+     "p25": 0,
+     "median": 0,
+     "p75": 0
+    },
+    "nonUserCrashRate": 0.007
+   },
+   {
+    "adoption": 0.2,
+    "crashed": {
+     "mean": 0.18,
+     "p25": 0,
+     "median": 0,
+     "p75": 0
+    },
+    "hardImpacts": {
+     "mean": 0.02,
+     "p25": 0,
+     "median": 0,
+     "p75": 0
+    },
+    "maxImpactKmh": {
+     "mean": 2.04,
+     "p25": 0,
+     "median": 0,
+     "p75": 0
+    },
+    "nonUserCrashRate": 0.005
+   },
+   {
+    "adoption": 0.3,
+    "crashed": {
+     "mean": 0.13,
+     "p25": 0,
+     "median": 0,
+     "p75": 0
+    },
+    "hardImpacts": {
+     "mean": 0.02,
+     "p25": 0,
+     "median": 0,
+     "p75": 0
+    },
+    "maxImpactKmh": {
+     "mean": 1.66,
+     "p25": 0,
+     "median": 0,
+     "p75": 0
+    },
+    "nonUserCrashRate": 0.004
+   },
+   {
+    "adoption": 0.5,
+    "crashed": {
+     "mean": 0.09,
+     "p25": 0,
+     "median": 0,
+     "p75": 0
+    },
+    "hardImpacts": {
+     "mean": 0.02,
+     "p25": 0,
+     "median": 0,
+     "p75": 0
+    },
+    "maxImpactKmh": {
+     "mean": 1.28,
+     "p25": 0,
+     "median": 0,
+     "p75": 0
+    },
+    "nonUserCrashRate": 0.004
+   }
+  ]
+ }
+}
