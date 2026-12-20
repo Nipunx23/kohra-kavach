@@ -1,7 +1,7 @@
 # Kohra Kavach (कोहरा कवच): the first vehicle that stops in fog warns everyone behind it
 
 **Team:** El Psy Congroo · **Event:** WeMakeDevs × AWS Builder Center, Winter Hacks 2026
-**Video:** <YouTube link> · **Repo:** <GitHub link> · **Live app:** <Amplify link>
+**Video:** <YouTube link> · **Repo:** https://github.com/Nipunx23/kohra-kavach · **Live app:** <Amplify link>
 
 ## The problem
 
