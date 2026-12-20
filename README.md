@@ -10,6 +10,10 @@ In dense fog, drivers can see 30 metres ahead but need 60 or more to stop from e
 
 Built on AWS: API Gateway (WebSocket + HTTP), Lambda, DynamoDB, EventBridge Scheduler, Amazon Polly, Amazon Location Service and Amplify Hosting.
 
+**Live on AWS (Mumbai, ap-south-1):** [Phone app](https://main.d3ajycqy6r86gu.amplifyapp.com/drive.html) · [Control room](https://main.d3ajycqy6r86gu.amplifyapp.com/dashboard.html) · [Pile-up simulator](https://main.d3ajycqy6r86gu.amplifyapp.com/sim.html) · [Demo traffic](https://main.d3ajycqy6r86gu.amplifyapp.com/fleet.html)
+
+On the live stack, a stop report reaches the vehicles behind it in about **80–120 ms** (the control room measured 79 ms from report to warnings sent).
+
 ---
 
 ## Architecture
@@ -67,6 +71,8 @@ npm run fleet -- --fog 50   # 24 virtual vehicles; a bus brakes hard near km 127
 
 ## Deploy to AWS (about 20–30 minutes)
 
+**Quickest:** in AWS CloudShell run `git clone https://github.com/Nipunx23/kohra-kavach.git && cd kohra-kavach && bash tools/cloudshell-deploy.sh`. It deploys the stack, creates the map key, publishes `web/` to Amplify and prints the links. (Brand-new accounts may not get CloudShell until AWS finishes verifying them; the console steps below work without it.)
+
 **Before you start**
 - An AWS account, region **ap-south-1 (Mumbai)**.
 - AWS CLI v2, configured with `aws configure`.
@@ -102,6 +108,8 @@ You should see `✓ server: hazard created, N vehicles warned`, with latencies o
 
 ### 2. Voice clips (Amazon Polly)
 
+On AWS this step is optional: the phone gets each clip straight from Polly through the HTTP API (`GET /voice/{lang}/{clip}.mp3`, made on first request and cached by the browser). The files below are for running locally.
+
 ```bash
 npm run audio               # Polly, voice Kajal (neural), hi-IN + en-IN → web/audio/
 ```
@@ -132,10 +140,10 @@ Open `https://<your-app>.amplifyapp.com/drive.html` on your phone.
 ## Demo runbook (what we record for the video)
 
 1. Dashboard on the laptop: **Reset demo** → **Dense fog · 50 m** → **Mathura · km 115–130**.
-2. Phone: open `drive.html?mode=replay&km=124.6&lang=hi`. Have the fleet command ready.
+2. Phone: open `drive.html?mode=replay&km=124.6&lang=hi`. On the laptop, open `fleet.html` (demo traffic) in another tab.
 3. Start both together:
    - press **Start** on the phone
-   - run `npm run fleet -- --ws … --api … --key … --fog 50 --stop-after 20`
+   - press **Start demo traffic** on `fleet.html` (or run `npm run fleet -- --ws … --api … --key … --fog 50 --stop-after 20`)
 4. At ~20 s the bus stops at km 127 and the red marker appears. The amber zone draws 2 km back, and the phone turns red and speaks *"सावधान! दो किलोमीटर आगे गाड़ियाँ रुकी हुई हैं…"*.
 5. Watch the phone count down 1 km → 500 m → 200 m, slow to 30 km/h and stop safely behind the queue. The KPI shows report → warnings in a few hundred ms.
 6. Cut to `sim.html` (30 m visibility, 30%): play the side-by-side, then show the chart.
