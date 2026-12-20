@@ -1,0 +1,28 @@
+{
+  "name": "kohra-kavach",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Fog pile-up warnings for Indian expressways: the first vehicle that stops warns everyone behind it.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "local": "node local/server.mjs",
+    "fleet": "node tools/fleet.mjs",
+    "montecarlo": "node tools/montecarlo.mjs",
+    "audio": "node tools/make-audio.mjs",
+    "corridor": "node tools/build-corridor.mjs",
+    "bundle": "node backend/scripts/bundle.mjs",
+    "deploy": "node backend/scripts/bundle.mjs && cd backend && sam deploy"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-apigatewaymanagementapi": "^3.1194.0",
+    "@aws-sdk/client-dynamodb": "^3.1194.0",
+    "@aws-sdk/client-polly": "^3.1194.0",
+    "@aws-sdk/lib-dynamodb": "^3.1194.0",
+    "ws": "^8.23.4"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
