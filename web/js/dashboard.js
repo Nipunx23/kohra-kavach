@@ -115,7 +115,7 @@ function initMap() {
     const p = e.features[0].properties;
     new maplibregl.Popup({ closeButton: false })
       .setLngLat(e.lngLat)
-      .setHTML(`<b>${p.label || p.id}</b><br>${p.speedKmh} km/h · km ${p.km}<br>${p.stopped ? 'stopped' : p.warned ? 'warned' : 'moving'}`)
+      .setHTML(`<b>${p.label || p.id}</b><br>${p.speedKmh} km/h · at ${p.km} km<br>${p.stopped ? 'stopped' : p.warned ? 'warned' : 'moving'}`)
       .addTo(map);
   });
   map.on('mouseenter', 'veh-circle', () => (map.getCanvas().style.cursor = 'pointer'));
@@ -186,7 +186,7 @@ function render() {
   for (const h of active) {
     const key = `hz:${h.id}`;
     keep.add(key);
-    const text = `${h.type === 'HARD_STOP' ? 'Sudden stop' : 'Stopped traffic'} · km ${h.km} · ${h.reporters} vehicle${h.reporters === 1 ? '' : 's'}`;
+    const text = `${h.type === 'HARD_STOP' ? 'Sudden stop' : 'Stopped traffic'} at ${h.km} km · ${h.reporters} vehicle${h.reporters === 1 ? '' : 's'}`;
     upsertMarker(key, [h.lon, h.lat], 'hz-marker', text, [0, -22]);
   }
   for (const v of vehicles.filter((x) => x.role === 'driver')) {
@@ -210,7 +210,7 @@ function render() {
   if (f.override) $('fogLine').innerHTML = `<b>${f.override.visibility} m</b> visibility · set manually`;
   else if (f.minVisibility !== undefined && f.minVisibility < 10000) {
     const worst = [...(f.buckets || []), ...(f.crowd || [])].sort((a, b) => a.visibility - b.visibility)[0];
-    $('fogLine').innerHTML = `<b>${f.minVisibility} m</b> lowest visibility${worst ? ` · km ${worst.kmFrom}–${worst.kmTo}` : ''} · forecast${(f.crowd || []).length ? ' + crowd' : ''}`;
+    $('fogLine').innerHTML = `<b>${f.minVisibility} m</b> lowest visibility${worst ? ` · ${worst.kmFrom}–${worst.kmTo} km` : ''} · forecast${(f.crowd || []).length ? ' + crowd' : ''}`;
   } else $('fogLine').innerHTML = (f.buckets || []).length ? '<b>Clear</b> · forecast' : '<b>No data yet</b> · press “Pull forecast now”';
 
   const evs = state.events || [];

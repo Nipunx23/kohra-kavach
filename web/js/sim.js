@@ -65,7 +65,7 @@ function frame(ts) {
 function fitCanvas(c) {
   const dpr = window.devicePixelRatio || 1;
   const w = c.clientWidth;
-  const h = Number(c.getAttribute('height'));
+  const h = Number((c.dataset.h ||= c.getAttribute('height')));
   if (c.width !== Math.round(w * dpr)) {
     c.width = Math.round(w * dpr);
     c.height = Math.round(h * dpr);

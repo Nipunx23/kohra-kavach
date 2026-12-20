@@ -23,7 +23,15 @@ function connect(v, wsUrl) {
     const url = `${wsUrl}${wsUrl.includes('?') ? '&' : '?'}role=sim&lang=en&vid=${encodeURIComponent(v.name)}&label=${encodeURIComponent(v.name)}`;
     const ws = new WebSocket(url);
     v.ws = ws;
-    const timeout = setTimeout(resolve, 5000);
+    // A cold backend can take a few seconds to accept the first connection.
+    const timeout = setTimeout(() => {
+      try {
+        ws.close();
+      } catch {
+        /* ignore */
+      }
+      resolve();
+    }, 12000);
     ws.onopen = () => {
       clearTimeout(timeout);
       v.open = true;
@@ -49,7 +57,7 @@ function connect(v, wsUrl) {
           const d = Math.min(...ahead.map((h) => h.tail - v.vv.c));
           v.firstAlert = { at: Date.now(), dist: Math.round(d), km: v.vv.km };
           const lat = run?.reportSentAt ? `  (+${Date.now() - run.reportSentAt} ms)` : '';
-          log(`  ⚠ ${v.name.padEnd(14)} warned at km ${v.vv.km.toFixed(2)}: stopped traffic ${Math.round(d)} m ahead${lat}`);
+          log(`  ⚠ ${v.name.padEnd(14)} warned at ${v.vv.km.toFixed(2)} km: stopped traffic ${Math.round(d)} m ahead${lat}`);
         }
       } else if (msg.type === 'report-ack') {
         log(`  ✓ server: hazard ${msg.ok ? 'created' : 'ignored'}${msg.reason ? ` (${msg.reason})` : ''}, ${msg.warned ?? 0} vehicles warned`);
@@ -67,7 +75,7 @@ function summary(r) {
     if (latency !== null) lat.push(latency);
     const outcome = v.stopper ? 'stopped (hazard)' : v.vv.wouldHaveCrashed ? 'could not stop in time' : v.vv.queued ? 'stopped safely behind queue' : 'still approaching';
     log(
-      `${v.name.padEnd(15)} ${v.startKm.toFixed(1).padStart(8)}  ${fa ? `km ${fa.km.toFixed(1)}` : '-'.padEnd(8)}  ${fa ? `${fa.dist} m`.padStart(8) : '       -'}  ${latency !== null ? `${latency} ms`.padStart(7) : '      -'}  ${(v.vv.v * 3.6).toFixed(0).padStart(10)}  ${outcome}`
+      `${v.name.padEnd(15)} ${v.startKm.toFixed(1).padStart(8)}  ${fa ? `${fa.km.toFixed(1)} km` : '-'.padEnd(8)}  ${fa ? `${fa.dist} m`.padStart(8) : '       -'}  ${latency !== null ? `${latency} ms`.padStart(7) : '      -'}  ${(v.vv.v * 3.6).toFixed(0).padStart(10)}  ${outcome}`
     );
   }
   if (lat.length) {
@@ -130,13 +138,16 @@ async function start() {
 
   const r = { fleet, reportSentAt: null, stopped: false, endTimer: null };
   run = r;
-  log(`Fleet of ${N} on ${corridor.labelOf(segKey)}, hard stop near km ${STOP_KM} after ~${STOP_AFTER} s`);
+  log(`Fleet of ${N} on ${corridor.labelOf(segKey)}, hard stop near ${STOP_KM} km after ~${STOP_AFTER} s`);
   log(`Backend: ${cfg.wsUrl}`);
   for (const v of fleet) {
-    if (r.stopped) return;
-    await connect(v, cfg.wsUrl);
+    for (let attempt = 0; attempt < 3 && !v.open; attempt++) {
+      if (r.stopped) return;
+      if (attempt) await new Promise((res) => setTimeout(res, 800));
+      await connect(v, cfg.wsUrl);
+    }
   }
-  log(`${fleet.filter((v) => v.open).length}/${N} connected\n`);
+  log(`${fleet.filter((v) => v.open).length}/${N} connected${fleet[0].open ? '' : ' (the bus could not connect, so nothing will stop: press Stop and try again)'}\n`);
 
   const step = (v) => {
     if (!v.open) return;
@@ -149,7 +160,7 @@ async function start() {
       for (const ev of v.det.push(fix)) {
         if (ev.type === 'HARD_STOP' || ev.type === 'STOPPED') {
           r.reportSentAt = Date.now();
-          log(`\n  ■ ${v.name} ${ev.type} at km ${v.vv.km.toFixed(2)} (from ${Math.round(ev.vBefore * 3.6 || 0)} km/h)`);
+          log(`\n  ■ ${v.name} ${ev.type} at ${v.vv.km.toFixed(2)} km (from ${Math.round(ev.vBefore * 3.6 || 0)} km/h)`);
           v.ws.send(JSON.stringify({ action: 'report', ...ev, segKey }));
         }
       }
