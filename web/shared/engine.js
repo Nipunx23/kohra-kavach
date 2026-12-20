@@ -277,12 +277,12 @@ export class Engine {
     const km = r1(this.corridor.kmAt(mm.segKey, mm.chainage));
     const ex = this.corridor.exclusionAt(mm.segKey, mm.chainage);
     if (ex && !extra.impact) {
-      await this.event({ t, kind: 'ignored', segKey: mm.segKey, km, text: `${TYPE_LABEL[type]} at km ${km} ignored: inside ${ex.name || ex.kind} zone` });
+      await this.event({ t, kind: 'ignored', segKey: mm.segKey, km, text: `${TYPE_LABEL[type]} at ${km} km ignored: inside ${ex.name || ex.kind} zone` });
       return { ignored: `inside ${ex.kind} zone` };
     }
     const fog = await this.fogAt(mm.segKey, mm.chainage);
     if (type !== 'HARD_STOP' && fog.visibility >= cfg.fogVisibilityM) {
-      await this.event({ t, kind: 'ignored', segKey: mm.segKey, km, text: `${TYPE_LABEL[type]} at km ${km} not broadcast: no fog (visibility ${fog.visibility} m)` });
+      await this.event({ t, kind: 'ignored', segKey: mm.segKey, km, text: `${TYPE_LABEL[type]} at ${km} km not broadcast: no fog (visibility ${fog.visibility} m)` });
       return { ignored: 'clear weather', fog };
     }
 
@@ -335,7 +335,7 @@ export class Engine {
         segKey: h.segKey,
         km,
         hazardId: h.hazardId,
-        text: `${TYPE_LABEL[type]} at km ${km} (${dirLabel})${extra.impact ? ', impact detected' : ''}, fog ${fog.visibility} m`,
+        text: `${TYPE_LABEL[type]} at ${km} km (${dirLabel})${extra.impact ? ', impact detected' : ''}, fog ${fog.visibility} m`,
       });
     }
     return { hazard: h, isNew, fog };
@@ -358,7 +358,7 @@ export class Engine {
         kind: 'queue',
         segKey: h.segKey,
         km: r1(this.corridor.kmAt(h.segKey, h.tail)),
-        text: `Queue now ends at km ${r1(this.corridor.kmAt(h.segKey, h.tail))} (${reporters.size} stopped)`,
+        text: `Queue now ends at ${r1(this.corridor.kmAt(h.segKey, h.tail))} km (${reporters.size} stopped)`,
       });
     }
     if (changed || t - (h.lastConfirmed || 0) > 15000) {
@@ -378,7 +378,7 @@ export class Engine {
       h.clearedAt = t;
       h.version = Math.max(t, (h.version || 0) + 1);
       await this.store.putHazard(h);
-      await this.event({ t, kind: 'cleared', segKey: h.segKey, km: r1(this.corridor.kmAt(h.segKey, h.tail)), text: `Traffic moving again at km ${r1(this.corridor.kmAt(h.segKey, h.tail))}: hazard cleared` });
+      await this.event({ t, kind: 'cleared', segKey: h.segKey, km: r1(this.corridor.kmAt(h.segKey, h.tail)), text: `Traffic moving again at ${r1(this.corridor.kmAt(h.segKey, h.tail))} km: hazard cleared` });
       return true;
     }
     await this.store.putHazard(h);
@@ -442,7 +442,7 @@ export class Engine {
           h.clearedAt = t;
           h.version = Math.max(t, (h.version || 0) + 1);
           await this.store.putHazard(h);
-          await this.event({ t, kind: 'cleared', segKey, km: r1(this.corridor.kmAt(segKey, h.tail)), text: `Hazard at km ${r1(this.corridor.kmAt(segKey, h.tail))} expired (no recent confirmation)` });
+          await this.event({ t, kind: 'cleared', segKey, km: r1(this.corridor.kmAt(segKey, h.tail)), text: `Hazard at ${r1(this.corridor.kmAt(segKey, h.tail))} km expired (no recent confirmation)` });
           changed.add(segKey);
         }
       }
@@ -581,7 +581,7 @@ export class Engine {
       if (vis < min.v) min = { v: vis, b: pts[i].b };
     }
     this._fog = null;
-    await this.event({ t, kind: 'fog', text: `Fog forecast refreshed (Open-Meteo): lowest visibility ${min.v} m around km ${min.b * 10}-${min.b * 10 + 10}` });
+    await this.event({ t, kind: 'fog', text: `Fog forecast refreshed (Open-Meteo): lowest visibility ${min.v} m around ${min.b * 10}–${min.b * 10 + 10} km` });
     return { points: pts.length, minVisibility: min.v };
   }
 
