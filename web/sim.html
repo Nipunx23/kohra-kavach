@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kohra Kavach · Pile-up simulator</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="icons/icon.svg" alt=""><span>Kohra Kavach</span><small>· Pile-up simulator</small></div>
+    <nav class="nav"><a href="index.html">Home</a><a href="drive.html">Phone app</a><a href="dashboard.html">Control room</a></nav>
+  </header>
+
+  <div class="sim-wrap">
+    <h1>Same fog, same traffic. One difference.</h1>
+    <p class="lead">A bus has stopped dead on the expressway in fog. Forty vehicles are coming up behind it. Drivers only react to what they can see, so the queue keeps growing. Below, the exact same traffic runs twice: once as it is today, and once where some phones run Kohra Kavach and warn their drivers up to 2 km ahead.</p>
+
+    <div class="controls">
+      <div class="ctl">Visibility in fog
+        <div class="seg" id="visSeg"><button data-v="30">30 m</button><button data-v="50">50 m</button><button data-v="100">100 m</button></div>
+      </div>
+      <div class="ctl">Phones running the app: <output id="adoptOut"></output>
+        <input id="adopt" type="range" min="0" max="80" step="10">
+      </div>
+      <div class="ctl">Typical speed in fog: <output id="speedOut"></output>
+        <input id="speed" type="range" min="50" max="90" step="5">
+      </div>
+      <div class="btns">
+        <button class="btn" id="newTraffic">New traffic</button>
+        <button class="btn" id="fast">Speed ×1</button>
+        <button class="btn-primary" id="play">▶ Play</button>
+      </div>
+    </div>
+
+    <section class="lane">
+      <header>
+        <h3>Today<span class="pill without">no warnings</span></h3>
+        <div class="counts"><span class="bad"><b id="aCrash">0</b>vehicles crashed</span><span><b id="aHard">0</b>hard impacts</span><span><b id="aMax">0</b>km/h worst impact</span></div>
+      </header>
+      <canvas id="cA" height="190"></canvas>
+    </section>
+
+    <section class="lane">
+      <header>
+        <h3>With Kohra Kavach<span class="pill with" id="withPill">30% of phones</span></h3>
+        <div class="counts"><span class="bad"><b id="bCrash">0</b>vehicles crashed</span><span><b id="bHard">0</b>hard impacts</span><span><b id="bMax">0</b>km/h worst impact</span></div>
+      </header>
+      <canvas id="cB" height="190"></canvas>
+    </section>
+    <p class="clock" id="clock"></p>
+
+    <div class="results">
+      <div class="box">
+        <h4 id="chartTitle">Across many random traffic patterns</h4>
+        <canvas id="chart" height="300"></canvas>
+        <p class="fine" id="chartNote"></p>
+        <button class="btn" id="runBatch">Re-run 200 traffic patterns with these settings</button>
+      </div>
+      <div class="box assume">
+        <h4>How the model works</h4>
+        <p>One lane of traffic (with overtaking of slow vehicles) approaches a vehicle stopped in fog. Each driver sees the vehicle ahead only within the visibility distance, reacts after their own reaction time, then brakes as hard as their vehicle can.</p>
+        <p>Phones running the app are told about the stopped queue up to <code>2 km</code> ahead after a <code>3 s</code> system delay. <code>85%</code> of those drivers slow to <code>30 km/h</code> and react faster when the queue appears. Drivers behind them are slowed down too, unless they overtake.</p>
+        <p>Assumptions: speeds ~ <code>N(72, 10) km/h</code>, 30% buses/trucks, braking <code>6.5 m/s²</code> (cars) / <code>4.5 m/s²</code> (heavy), reaction <code>1.3 ± 0.3 s</code>, headways from <code>0.8 s</code>. A crash is any contact; a hard impact is &gt; 25 km/h closing speed.</p>
+        <p>This is a transparent comparison model, not a crash predictor. Every number is in <code>web/shared/sim-core.js</code>.</p>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="js/sim.js"></script>
+</body>
+</html>

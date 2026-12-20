@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1016">
+  <title>Kohra Kavach · Drive</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="drive">
+  <header class="topbar">
+    <div class="brand"><img src="icons/icon.svg" alt=""><span id="brandName">कोहरा कवच</span></div>
+    <div class="status"><span id="netDot" class="dot"></span><span id="netText"></span></div>
+  </header>
+
+  <main id="setup" class="setup">
+    <h1 id="title">कोहरा कवच<small>Kohra Kavach</small></h1>
+    <p class="lead" id="lead"></p>
+
+    <div class="field">
+      <label id="lblLang">भाषा / Language</label>
+      <div class="seg" id="langSeg">
+        <button data-v="hi">हिंदी</button>
+        <button data-v="en">English</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label id="lblMode">Mode</label>
+      <div class="seg" id="modeSeg">
+        <button data-v="gps">Live GPS</button>
+        <button data-v="replay">Demo replay</button>
+      </div>
+    </div>
+
+    <div class="field" id="autoOpts">
+      <div class="opts">
+        <label class="check"><input id="autoStart" type="checkbox"> <span id="autoLbl">Start by itself whenever I open the app</span></label>
+      </div>
+      <p class="fine" id="autoNote">After the first start, opening the app is enough: no button. It only warns on covered expressways and stays quiet elsewhere.</p>
+    </div>
+
+    <div class="field" id="replayOpts">
+      <div class="opts">
+        <label>Start at km <input id="rpKm" type="number" step="0.1" min="1" max="164"></label>
+        <label>Speed (km/h) <input id="rpSpeed" type="number" step="5" min="20" max="120"></label>
+        <label style="grid-column: 1 / -1">Carriageway
+          <select id="rpDir">
+            <option value="YEX#S">Agra-bound (आगरा की ओर)</option>
+            <option value="YEX#N">Noida-bound (नोएडा की ओर)</option>
+          </select>
+        </label>
+        <label class="check"><input id="rpComply" type="checkbox"> Slow down to 30 km/h when warned</label>
+      </div>
+      <p class="fine">Replay drives a virtual car along the real Yamuna Expressway and talks to the live backend exactly like a phone in a moving car. Start it together with the fleet script (<code>npm run fleet</code>) to see a warning arrive.</p>
+    </div>
+
+    <button id="startBtn" class="btn-big">शुरू करें · Start</button>
+    <p class="fine" id="safety">Mount the phone before you drive. You never need to touch it: warnings are spoken.</p>
+    <div id="cfgWarn" class="warnbox hidden"></div>
+  </main>
+
+  <main id="live" class="live hidden">
+    <div id="tapVoice" class="tapbar hidden">🔊 आवाज़ वाली चेतावनी चालू करने के लिए एक बार स्क्रीन छुएँ · Tap once to turn on voice warnings</div>
+    <section id="panel" class="panel clear">
+      <div class="label" id="pLabel"></div>
+      <div class="big-num" id="pNum"></div>
+      <div class="unit" id="pUnit"></div>
+      <div class="sub" id="pSub"></div>
+      <div class="latency" id="pLat"></div>
+    </section>
+    <section class="stats">
+      <div><b id="sSpeed">0</b><span>km/h</span></div>
+      <div><b id="sKm">—</b><span id="sDir">km</span></div>
+      <div><b id="sFog">—</b><span id="sFogLbl">fog</span></div>
+    </section>
+    <section class="actions">
+      <button id="stopBtn">■ Stop</button>
+      <button id="voiceBtn">🔊 Test voice</button>
+      <button id="simStopBtn" class="warn">Simulate a hard stop here (test)</button>
+    </section>
+    <details class="debug"><summary>Details</summary><pre id="dbg"></pre></details>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="js/drive.js"></script>
+</body>
+</html>

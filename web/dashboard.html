@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kohra Kavach · Control room</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="dash">
+  <header class="topbar">
+    <div class="brand"><img src="icons/icon.svg" alt=""><span>Kohra Kavach</span><small>· Control room · Yamuna Expressway</small></div>
+    <div class="status"><span id="clock" class="clock"></span><span id="netDot" class="dot"></span><span id="netText">connecting</span>
+      <nav class="nav"><a href="index.html">Home</a><a href="drive.html">Phone app</a><a href="sim.html">Simulator</a></nav>
+    </div>
+  </header>
+  <div id="cfgBanner" class="cfg-banner hidden"></div>
+  <div class="dash-main">
+    <div id="map"></div>
+    <aside class="side">
+      <div class="kpis">
+        <div class="kpi"><b id="kVehicles">0</b><span>Vehicles online</span></div>
+        <div class="kpi danger"><b id="kHazards">0</b><span>Active hazards</span></div>
+        <div class="kpi alert"><b id="kWarned">0</b><span>Being warned now</span></div>
+        <div class="kpi"><b id="kLatency">—</b><span>Report → warnings sent</span></div>
+      </div>
+
+      <div class="box">
+        <h4>Fog</h4>
+        <div class="fogline" id="fogLine">—</div>
+        <div class="btnrow" style="margin-top:10px">
+          <button data-fog="50">Dense fog · 50 m</button>
+          <button data-fog="200">Fog · 200 m</button>
+          <button id="fogClear">Use forecast</button>
+          <button id="fogPull">Pull forecast now</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <h4>Demo controls</h4>
+        <div class="btnrow">
+          <button id="focusMathura">Mathura · km 115–130</button>
+          <button id="focusAll">Whole expressway</button>
+          <button id="focusHazard">Follow hazard</button>
+          <button id="reset" class="danger">Reset demo</button>
+        </div>
+        <div class="keyrow"><input id="demoKey" type="password" placeholder="Demo key (needed for fog/reset on AWS)"><button class="btn" id="saveKey">Save</button></div>
+      </div>
+
+      <div class="box">
+        <h4>Live events</h4>
+        <ul class="events" id="events"><li><time></time><span class="muted">Waiting for data…</span></li></ul>
+      </div>
+
+      <div class="box">
+        <h4>Legend</h4>
+        <div class="legend">
+          <span><i style="background:#22c55e"></i>Moving, no hazard ahead</span>
+          <span><i style="background:#f59e0b"></i>Warned</span>
+          <span><i style="background:#ef4444"></i>Stopped</span>
+          <span><i style="background:#fff;border:2px solid #3b82f6"></i>Phone (real app)</span>
+          <span><i class="bar" style="background:#f59e0b"></i>2 km warning zone</span>
+          <span><i class="bar" style="background:#e2e8f0"></i>Fog</span>
+        </div>
+        <p class="fine" id="attrib" style="margin:10px 0 0"></p>
+      </div>
+    </aside>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

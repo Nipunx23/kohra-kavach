@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1016">
+  <title>Kohra Kavach · Fog pile-up warnings</title>
+  <meta name="description" content="The first vehicle that stops in fog warns everyone behind it. Built on AWS.">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="icons/icon.svg" alt=""><span>Kohra Kavach</span><small>· कोहरा कवच</small></div>
+    <nav class="nav"><a href="drive.html">Phone app</a><a href="dashboard.html">Control room</a><a href="sim.html">Simulator</a></nav>
+  </header>
+
+  <section class="hero">
+    <h1>The first vehicle that stops in fog <span>warns everyone behind it.</span></h1>
+    <p>In dense fog, drivers see 30 metres ahead and need 60 to stop. Every winter that gap turns one stopped bus into a pile-up on India's expressways. Kohra Kavach turns every phone into a warning light that reaches up to 2 km back, in Hindi or English, within a second.</p>
+  </section>
+
+  <section class="cards">
+    <a class="card" href="drive.html">
+      <div class="tag">For drivers</div>
+      <h3>📱 Phone app</h3>
+      <p>Mount it and drive. It spots a sudden stop from GPS, and speaks up when stopped traffic is ahead of you. Demo replay drives a virtual car along the real expressway.</p>
+    </a>
+    <a class="card" href="dashboard.html">
+      <div class="tag">For highway control rooms</div>
+      <h3>🗺️ Control room</h3>
+      <p>Live map of the Yamuna Expressway: vehicles, hazards, the 2 km warning zones, fog by 10 km stretch, and every warning as it goes out.</p>
+    </a>
+    <a class="card" href="sim.html">
+      <div class="tag">The evidence</div>
+      <h3>📊 Pile-up simulator</h3>
+      <p>The same fog and the same traffic, run with and without the app. See how many vehicles end up in the pile-up, and why drivers without the app benefit too.</p>
+    </a>
+  </section>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Detect.</b> The phone watches its own speed. Highway speed to a standstill in a few seconds, or standing still in a live lane in fog, is reported to the backend.</li>
+      <li><b>Locate.</b> AWS Lambda matches the report to the exact carriageway and kilometre of the expressway, ignores toll plazas and service areas, and checks the fog level.</li>
+      <li><b>Warn.</b> Every vehicle up to 2 km behind on the same carriageway gets the warning over a WebSocket. Its phone counts down the distance out loud: 2 km, 1 km, 500 m, 200 m.</li>
+      <li><b>Track the queue.</b> As more vehicles stop, the end of the queue moves back, and so does the warning. When traffic moves again, the hazard clears itself.</li>
+    </ol>
+    <p class="fine">Built on AWS: API Gateway (WebSocket + HTTP), Lambda, DynamoDB, EventBridge Scheduler, Amazon Polly, Amazon Location Service and Amplify Hosting. Road geometry © OpenStreetMap contributors. Fog forecast: Open-Meteo.</p>
+  </section>
+</body>
+</html>
