@@ -1,7 +1,7 @@
 # Kohra Kavach (कोहरा कवच): the first vehicle that stops in fog warns everyone behind it
 
 **Team:** El Psy Congroo · **Event:** WeMakeDevs × AWS Builder Center, Winter Hacks 2026
-**Video:** <YouTube link> · **Repo:** https://github.com/Nipunx23/kohra-kavach · **Live app:** <Amplify link>
+**Video:** <YouTube link> · **Repo:** https://github.com/Nipunx23/kohra-kavach · **Live app:** https://main.d3ajycqy6r86gu.amplifyapp.com/drive.html (control room: https://main.d3ajycqy6r86gu.amplifyapp.com/dashboard.html)
 
 ## The problem
 
@@ -38,7 +38,7 @@ It's for the driver approaching a fog bank on an expressway at 4 AM: bus and tru
 - **Amazon Polly** (Kajal, neural) generates the Hindi and English warning clips.
 - **Amazon Location Service** provides the dashboard map, and **AWS Amplify Hosting** serves the app over HTTPS, which phones need for GPS.
 
-On AWS, a stop report reaches the phones behind it in **___ ms** *(fill in from the dashboard KPI)*.
+On AWS (Mumbai region), a stop report reaches the phones behind it in **about 80–120 ms**: the control room measured 79 ms from report to warnings sent, and virtual vehicles received the warning about 120 ms after the stop was reported.
 
 ## Does it work?
 
