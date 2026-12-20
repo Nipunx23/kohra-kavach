@@ -1,5 +1,5 @@
 // Virtual fleet: N vehicles drive the real Yamuna Expressway geometry and talk to the
-// backend exactly like phones do. One of them (a bus) brakes hard near km 127; the rest
+// backend exactly like phones do. One of them (a bus) brakes hard near 127 km; the rest
 // get warned and slow down. Prints who was warned, how far ahead, and how fast.
 //
 //   node tools/fleet.mjs                                   (local server, defaults)
@@ -91,7 +91,7 @@ function connect(v) {
         if (!v.firstAlert && ahead.length) {
           const d = Math.min(...ahead.map((h) => h.tail - v.vv.c));
           v.firstAlert = { at: Date.now(), dist: Math.round(d), km: v.vv.km };
-          console.log(`  ⚠ ${v.name.padEnd(14)} warned at km ${v.vv.km.toFixed(2)}: stopped traffic ${Math.round(d)} m ahead` + (reportSentAt ? `  (+${Date.now() - reportSentAt} ms)` : ''));
+          console.log(`  ⚠ ${v.name.padEnd(14)} warned at ${v.vv.km.toFixed(2)} km: stopped traffic ${Math.round(d)} m ahead` + (reportSentAt ? `  (+${Date.now() - reportSentAt} ms)` : ''));
         }
       } else if (msg.type === 'report-ack') {
         console.log(`  ✓ server: hazard ${msg.ok ? 'created' : 'ignored'}${msg.reason ? ` (${msg.reason})` : ''}, ${msg.warned ?? 0} vehicles warned`);
@@ -101,7 +101,7 @@ function connect(v) {
 }
 
 async function main() {
-  console.log(`Fleet of ${N} on ${corridor.labelOf(segKey)}, hard stop near km ${STOP_KM} after ~${STOP_AFTER}s -> ${WS}`);
+  console.log(`Fleet of ${N} on ${corridor.labelOf(segKey)}, hard stop near ${STOP_KM} km after ~${STOP_AFTER}s -> ${WS}`);
   await setFog();
   for (const v of fleet) await connect(v);
   console.log(`${fleet.filter((v) => v.open).length}/${N} connected`);
@@ -120,7 +120,7 @@ async function main() {
         for (const ev of v.det.push(fix)) {
           if (ev.type === 'HARD_STOP' || ev.type === 'STOPPED') {
             reportSentAt = Date.now();
-            console.log(`\n  ■ ${v.name} ${ev.type} at km ${v.vv.km.toFixed(2)} (from ${Math.round(ev.vBefore * 3.6 || 0)} km/h)`);
+            console.log(`\n  ■ ${v.name} ${ev.type} at ${v.vv.km.toFixed(2)} km (from ${Math.round(ev.vBefore * 3.6 || 0)} km/h)`);
             v.ws.send(JSON.stringify({ action: 'report', ...ev, segKey }));
           }
         }
@@ -139,7 +139,7 @@ async function main() {
     if (latency !== null) lat.push(latency);
     const outcome = v.stopper ? 'stopped (hazard)' : v.vv.wouldHaveCrashed ? 'could not stop in time' : v.vv.queued ? 'stopped safely behind queue' : 'still approaching';
     console.log(
-      `${v.name.padEnd(15)} ${v.startKm.toFixed(1).padStart(8)}  ${fa ? `km ${fa.km.toFixed(1)}` : '-'.padEnd(8)}  ${fa ? `${fa.dist} m`.padStart(8) : '       -'}  ${latency !== null ? `${latency} ms`.padStart(7) : '      -'}  ${(v.vv.v * 3.6).toFixed(0).padStart(10)}  ${outcome}`
+      `${v.name.padEnd(15)} ${v.startKm.toFixed(1).padStart(8)}  ${fa ? `${fa.km.toFixed(1)} km` : '-'.padEnd(8)}  ${fa ? `${fa.dist} m`.padStart(8) : '       -'}  ${latency !== null ? `${latency} ms`.padStart(7) : '      -'}  ${(v.vv.v * 3.6).toFixed(0).padStart(10)}  ${outcome}`
     );
   }
   if (lat.length) {

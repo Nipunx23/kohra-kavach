@@ -31,7 +31,7 @@ async function synth(text, lang) {
   throw lastErr;
 }
 
-for (const lang of Object.keys(SPOKEN)) {
+for (const lang of Object.keys(SPOKEN).filter((l) => l !== 'narr')) {
   const dir = new URL(`../web/audio/${lang}/`, import.meta.url);
   mkdirSync(dir, { recursive: true });
   for (const [key, text] of Object.entries(SPOKEN[lang])) {
