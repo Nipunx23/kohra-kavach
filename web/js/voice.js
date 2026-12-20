@@ -1,6 +1,7 @@
 // Voice alerts: a short chime, then a Polly clip (audio/<lang>/<key>.mp3). If the clip is
 // missing or blocked, the browser's own speech engine reads the same sentence.
 import { SPOKEN, clipForDistance } from '../shared/texts.js';
+import { getConfig } from './config.js';
 
 function silentWavUrl() {
   const n = 800;
@@ -58,6 +59,7 @@ export class Voice {
     } catch {
       /* no speech engine */
     }
+    this.warm();
   }
 
   // True once the browser lets us play sound (after a tap, or always for an installed app).
@@ -99,6 +101,20 @@ export class Voice {
     }
   }
 
+  // On AWS the clips come from Amazon Polly through the HTTP API (made on first request, then
+  // cached for a year). Locally they are the files made by `npm run audio`.
+  clipUrl(key) {
+    const cfg = getConfig();
+    return !cfg.local && cfg.apiBase ? `${cfg.apiBase}/voice/${this.lang}/${key}.mp3` : `audio/${this.lang}/${key}.mp3`;
+  }
+
+  // Fetch every clip for the current language once, so the first warning plays without delay.
+  warm() {
+    if (this.warmedLang === this.lang) return;
+    this.warmedLang = this.lang;
+    for (const key of Object.keys(SPOKEN[this.lang] || {})) fetch(this.clipUrl(key)).catch(() => {});
+  }
+
   playClip(url) {
     return new Promise((resolve) => {
       const el = this.el || (this.el = new Audio());
@@ -135,7 +151,7 @@ export class Voice {
     this.chime(urgent);
     await new Promise((r) => setTimeout(r, urgent ? 700 : 480));
     if (my !== this.token) return;
-    const ok = await this.playClip(`audio/${this.lang}/${key}.mp3`);
+    const ok = await this.playClip(this.clipUrl(key));
     if (!ok && my === this.token) this.speak(SPOKEN[this.lang][key] || key);
   }
 
