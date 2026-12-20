@@ -295,6 +295,25 @@ Resources:
             Path: /reset
             Method: POST
 
+  # Spoken warnings: Amazon Polly makes each clip on first request, browsers cache it.
+  VoiceFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers/voice.handler
+      Timeout: 20
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: polly:SynthesizeSpeech
+              Resource: '*'
+      Events:
+        Clip:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /voice/{lang}/{clip}
+            Method: GET
+
   # ------------------------------------------------------------------ Scheduled jobs (EventBridge Scheduler)
   FogForecastFunction:
     Type: AWS::Serverless::Function
