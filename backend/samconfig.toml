@@ -1,0 +1,10 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "kohra-kavach"
+region = "ap-south-1"
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = false
+# Change the demo key before deploying:
+parameter_overrides = "DemoKey=change-me-demo-key"

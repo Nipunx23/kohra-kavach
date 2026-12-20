@@ -1,0 +1,347 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Kohra Kavach - fog pile-up warnings. Phones connect over an API Gateway WebSocket API,
+  Lambda runs the hazard engine, DynamoDB holds live state, EventBridge Scheduler pulls fog
+  forecasts and sweeps stale hazards, and an HTTP API feeds the control-room dashboard.
+
+Parameters:
+  StageName:
+    Type: String
+    Default: prod
+  DemoKey:
+    Type: String
+    NoEcho: true
+    Default: change-me-demo-key
+    Description: Shared secret for the dashboard's demo controls (fog override, reset). Change it.
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures: [arm64]
+    MemorySize: 512
+    Timeout: 15
+    CodeUri: dist/
+    Environment:
+      Variables:
+        CONN_TABLE: !Ref ConnectionsTable
+        HAZARD_TABLE: !Ref HazardsTable
+        FOG_TABLE: !Ref FogTable
+        WS_ENDPOINT: !Sub https://${WebSocketApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}
+        DEMO_KEY: !Ref DemoKey
+
+Resources:
+  # ------------------------------------------------------------------ DynamoDB
+  ConnectionsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: connectionId
+          AttributeType: S
+        - AttributeName: segKey
+          AttributeType: S
+        - AttributeName: chainage
+          AttributeType: N
+      KeySchema:
+        - AttributeName: connectionId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: bySeg
+          KeySchema:
+            - AttributeName: segKey
+              KeyType: HASH
+            - AttributeName: chainage
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  HazardsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: segKey
+          AttributeType: S
+        - AttributeName: hazardId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: segKey
+          KeyType: HASH
+        - AttributeName: hazardId
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  FogTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: corridorId
+          AttributeType: S
+        - AttributeName: bucket
+          AttributeType: N
+      KeySchema:
+        - AttributeName: corridorId
+          KeyType: HASH
+        - AttributeName: bucket
+          KeyType: RANGE
+
+  # ------------------------------------------------------------------ WebSocket API (phones)
+  WebSocketApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: kohra-kavach-ws
+      ProtocolType: WEBSOCKET
+      RouteSelectionExpression: $request.body.action
+
+  ConnectIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref WebSocketApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !Sub arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${WsConnectFunction.Arn}/invocations
+  ConnectRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref WebSocketApi
+      RouteKey: $connect
+      AuthorizationType: NONE
+      Target: !Sub integrations/${ConnectIntegration}
+
+  DisconnectIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref WebSocketApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !Sub arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${WsDisconnectFunction.Arn}/invocations
+  DisconnectRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref WebSocketApi
+      RouteKey: $disconnect
+      AuthorizationType: NONE
+      Target: !Sub integrations/${DisconnectIntegration}
+
+  DefaultIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref WebSocketApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !Sub arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${WsMessageFunction.Arn}/invocations
+  DefaultRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref WebSocketApi
+      RouteKey: $default
+      AuthorizationType: NONE
+      Target: !Sub integrations/${DefaultIntegration}
+
+  WebSocketDeployment:
+    Type: AWS::ApiGatewayV2::Deployment
+    DependsOn:
+      - ConnectRoute
+      - DisconnectRoute
+      - DefaultRoute
+    Properties:
+      ApiId: !Ref WebSocketApi
+
+  WebSocketStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref WebSocketApi
+      StageName: !Ref StageName
+      DeploymentId: !Ref WebSocketDeployment
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 500
+        ThrottlingRateLimit: 300
+
+  # ------------------------------------------------------------------ Lambda: WebSocket routes
+  WsConnectFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers/ws-connect.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ConnectionsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref HazardsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogTable
+
+  WsDisconnectFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers/ws-disconnect.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ConnectionsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref HazardsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogTable
+
+  WsMessageFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers/ws-message.handler
+      MemorySize: 1024
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ConnectionsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref HazardsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogTable
+        - Statement:
+            - Effect: Allow
+              Action: execute-api:ManageConnections
+              Resource: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${WebSocketApi}/*
+
+  WsConnectPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref WsConnectFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${WebSocketApi}/*
+  WsDisconnectPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref WsDisconnectFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${WebSocketApi}/*
+  WsMessagePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref WsMessageFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${WebSocketApi}/*
+
+  # ------------------------------------------------------------------ HTTP API (dashboard)
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - '*'
+        AllowHeaders:
+          - content-type
+          - x-demo-key
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        MaxAge: 600
+
+  HttpFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers/http.handler
+      Timeout: 30
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ConnectionsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref HazardsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogTable
+        - Statement:
+            - Effect: Allow
+              Action: execute-api:ManageConnections
+              Resource: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${WebSocketApi}/*
+      Events:
+        State:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /state
+            Method: GET
+        Health:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /health
+            Method: GET
+        FogOverride:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /fog/override
+            Method: POST
+        FogClear:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /fog/clear
+            Method: POST
+        FogRefresh:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /fog/refresh
+            Method: POST
+        Reset:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /reset
+            Method: POST
+
+  # ------------------------------------------------------------------ Scheduled jobs (EventBridge Scheduler)
+  FogForecastFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers/fog-cron.handler
+      Timeout: 60
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref HazardsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref ConnectionsTable
+      Events:
+        Every30Minutes:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(30 minutes)
+            Description: Refresh the expressway fog forecast from Open-Meteo
+
+  SweeperFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers/sweeper.handler
+      Timeout: 60
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ConnectionsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref HazardsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogTable
+        - Statement:
+            - Effect: Allow
+              Action: execute-api:ManageConnections
+              Resource: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${WebSocketApi}/*
+      Events:
+        EveryMinute:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(1 minute)
+            Description: Expire stale hazards and infer fog from crawling traffic
+
+Outputs:
+  WebSocketUrl:
+    Description: Put this in web/js/config.js as wsUrl
+    Value: !Sub wss://${WebSocketApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}
+  HttpApiUrl:
+    Description: Put this in web/js/config.js as apiBase
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
