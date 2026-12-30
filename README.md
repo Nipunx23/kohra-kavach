@@ -10,11 +10,11 @@ In dense fog, drivers can see 30 metres ahead but need 60 or more to stop from e
 
 Built on AWS: API Gateway (WebSocket + HTTP), Lambda, DynamoDB, EventBridge Scheduler, Amazon Polly, Amazon Location Service and Amplify Hosting.
 
-**Live on AWS (Mumbai, ap-south-1):** [Phone app](https://main.d3ajycqy6r86gu.amplifyapp.com/drive.html) · [Control room](https://main.d3ajycqy6r86gu.amplifyapp.com/dashboard.html) · [Pile-up simulator](https://main.d3ajycqy6r86gu.amplifyapp.com/sim.html) · [Demo traffic](https://main.d3ajycqy6r86gu.amplifyapp.com/fleet.html)
+**Live demo (offline):** the hosted version ran on AWS (Mumbai, ap-south-1) during Winter Hacks 2026 and was switched off on 30 December 2026. You can [run it locally](#run-it-locally-no-aws-needed-about-5-minutes) in about 5 minutes without an AWS account, or [deploy your own copy](#deploy-to-aws-about-2030-minutes).
 
-On the live stack, a stop report reaches the vehicles behind it in about **80–120 ms** (the control room measured 79 ms from report to warnings sent).
+On the live AWS stack, a stop report reached the vehicles behind it in about **80–120 ms** (the control room measured 79 ms from report to warnings sent).
 
-**Demo video:** [youtu.be/G8dQgGLo5CQ](https://youtu.be/G8dQgGLo5CQ) (recorded with `web/studio.html`, which plays the whole demo against the live AWS stack with an Amazon Polly voiceover).
+**Demo video:** [youtu.be/G8dQgGLo5CQ](https://youtu.be/G8dQgGLo5CQ) (recorded with `web/studio.html`, which ran the whole demo against the live AWS stack with an Amazon Polly voiceover).
 
 ---
 
